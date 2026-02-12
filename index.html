@@ -1,0 +1,442 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Freelancer Tax Calculator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Freelancer Tax Calculator</h1>
+            <p>Calculate your tax obligations and plan your income with confidence</p>
+        </header>
+
+        <section class="input-section">
+            <div class="input-card">
+                <h2>Enter Your Income Details</h2>
+                <div class="input-group">
+                    <label for="grossIncome">Gross Annual Income ($)</label>
+                    <input type="number" id="grossIncome" placeholder="50000" min="0" step="1000">
+                </div>
+                <div class="input-group">
+                    <label for="expenses">Business Expenses ($)</label>
+                    <input type="number" id="expenses" placeholder="10000" min="0" step="500">
+                </div>
+                <div class="input-group">
+                    <label for="filingStatus">Filing Status</label>
+                    <select id="filingStatus">
+                        <option value="single">Single</option>
+                        <option value="married">Married Filing Jointly</option>
+                        <option value="head">Head of Household</option>
+                    </select>
+                </div>
+                <button id="calculateBtn" class="calculate-btn">Calculate My Taxes</button>
+            </div>
+        </section>
+
+        <section class="results-section">
+            <h2>Your Tax Summary</h2>
+            <div class="results-grid">
+                <div class="result-card">
+                    <div class="card-icon">💰</div>
+                    <h3>Net Income</h3>
+                    <p class="result-value" id="netIncome">$0</p>
+                    <p class="result-label">After business expenses</p>
+                </div>
+                <div class="result-card">
+                    <div class="card-icon">📊</div>
+                    <h3>Estimated Tax</h3>
+                    <p class="result-value" id="totalTax">$0</p>
+                    <p class="result-label">Federal income tax</p>
+                </div>
+                <div class="result-card">
+                    <div class="card-icon">💼</div>
+                    <h3>Self-Employment Tax</h3>
+                    <p class="result-value" id="seTax">$0</p>
+                    <p class="result-label">Social Security & Medicare</p>
+                </div>
+                <div class="result-card">
+                    <div class="card-icon">🎯</div>
+                    <h3>Total Tax Obligation</h3>
+                    <p class="result-value" id="combinedTax">$0</p>
+                    <p class="result-label">Combined federal taxes</p>
+                </div>
+                <div class="result-card">
+                    <div class="card-icon">📅</div>
+                    <h3>Quarterly Payment</h3>
+                    <p class="result-value" id="quarterlyPayment">$0</p>
+                    <p class="result-label">Estimated quarterly amount</p>
+                </div>
+                <div class="result-card">
+                    <div class="card-icon">✨</div>
+                    <h3>Take-Home Income</h3>
+                    <p class="result-value" id="takeHome">$0</p>
+                    <p class="result-label">After all taxes</p>
+                </div>
+            </div>
+            <div class="tax-rate-bar">
+                <h3>Effective Tax Rate</h3>
+                <div class="bar-container">
+                    <div class="bar-fill" id="taxRateBar"></div>
+                    <span class="bar-label" id="taxRateLabel">0%</span>
+                </div>
+            </div>
+        </section>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
+```
+
+```css
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    min-height: 100vh;
+    padding: 40px 20px;
+    color: #333;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 50px;
+    color: white;
+}
+
+header h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+header p {
+    font-size: 1.1rem;
+    opacity: 0.95;
+    font-weight: 400;
+}
+
+.input-section {
+    margin-bottom: 50px;
+}
+
+.input-card {
+    background: white;
+    border-radius: 16px;
+    padding: 40px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+}
+
+.input-card h2 {
+    font-size: 1.5rem;
+    margin-bottom: 30px;
+    color: #1e3c72;
+    font-weight: 600;
+}
+
+.input-group {
+    margin-bottom: 25px;
+}
+
+.input-group label {
+    display: block;
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #333;
+}
+
+.input-group input,
+.input-group select {
+    width: 100%;
+    padding: 14px 16px;
+    font-size: 1rem;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    background: white;
+    color: #333;
+}
+
+.input-group input:focus,
+.input-group select:focus {
+    outline: none;
+    border-color: #2a5298;
+    box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.1);
+}
+
+.input-group input::placeholder {
+    color: #999;
+}
+
+.calculate-btn {
+    width: 100%;
+    padding: 16px 32px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: white;
+    background: linear-gradient(135deg, #2a5298 0%, #1e3c72 100%);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 10px;
+}
+
+.calculate-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(30, 60, 114, 0.3);
+}
+
+.calculate-btn:active {
+    transform: translateY(0);
+}
+
+.results-section {
+    background: white;
+    border-radius: 16px;
+    padding: 40px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+}
+
+.results-section h2 {
+    font-size: 1.5rem;
+    margin-bottom: 30px;
+    color: #1e3c72;
+    font-weight: 600;
+}
+
+.results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+    margin-bottom: 40px;
+}
+
+.result-card {
+    background: #f8f9fa;
+    border-radius: 12px;
+    padding: 28px;
+    text-align: center;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.result-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(30, 60, 114, 0.15);
+    border-color: #2a5298;
+}
+
+.card-icon {
+    font-size: 2.5rem;
+    margin-bottom: 12px;
+}
+
+.result-card h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #555;
+    margin-bottom: 12px;
+}
+
+.result-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #1e3c72;
+    margin-bottom: 8px;
+}
+
+.result-label {
+    font-size: 0.85rem;
+    color: #777;
+}
+
+.tax-rate-bar {
+    background: #f8f9fa;
+    border-radius: 12px;
+    padding: 28px;
+}
+
+.tax-rate-bar h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #1e3c72;
+    margin-bottom: 20px;
+}
+
+.bar-container {
+    position: relative;
+    width: 100%;
+    height: 50px;
+    background: #e0e0e0;
+    border-radius: 25px;
+    overflow: hidden;
+}
+
+.bar-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    background: linear-gradient(90deg, #2a5298 0%, #1e3c72 100%);
+    border-radius: 25px;
+    transition: width 0.6s ease;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 20px;
+}
+
+.bar-label {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: white;
+    z-index: 10;
+}
+
+@media (max-width: 768px) {
+    header h1 {
+        font-size: 2rem;
+    }
+
+    .input-card,
+    .results-section {
+        padding: 30px 24px;
+    }
+
+    .results-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .result-value {
+        font-size: 1.75rem;
+    }
+}
+```
+
+```javascript
+const grossIncomeInput = document.getElementById('grossIncome');
+const expensesInput = document.getElementById('expenses');
+const filingStatusSelect = document.getElementById('filingStatus');
+const calculateBtn = document.getElementById('calculateBtn');
+
+const netIncomeEl = document.getElementById('netIncome');
+const totalTaxEl = document.getElementById('totalTax');
+const seTaxEl = document.getElementById('seTax');
+const combinedTaxEl = document.getElementById('combinedTax');
+const quarterlyPaymentEl = document.getElementById('quarterlyPayment');
+const takeHomeEl = document.getElementById('takeHome');
+const taxRateBar = document.getElementById('taxRateBar');
+const taxRateLabel = document.getElementById('taxRateLabel');
+
+function calculateTaxes() {
+    const grossIncome = parseFloat(grossIncomeInput.value) || 0;
+    const expenses = parseFloat(expensesInput.value) || 0;
+    const filingStatus = filingStatusSelect.value;
+
+    const netIncome = Math.max(0, grossIncome - expenses);
+
+    const seTaxRate = 0.153;
+    const seTaxDeduction = 0.5;
+    const selfEmploymentTax = netIncome * seTaxRate;
+    const seDeduction = selfEmploymentTax * seTaxDeduction;
+
+    const adjustedIncome = netIncome - seDeduction;
+
+    let standardDeduction = 13850;
+    if (filingStatus === 'married') {
+        standardDeduction = 27700;
+    } else if (filingStatus === 'head') {
+        standardDeduction = 20800;
+    }
+
+    const taxableIncome = Math.max(0, adjustedIncome - standardDeduction);
+
+    let incomeTax = 0;
+    if (filingStatus === 'single') {
+        if (taxableIncome <= 11000) {
+            incomeTax = taxableIncome * 0.10;
+        } else if (taxableIncome <= 44725) {
+            incomeTax = 1100 + (taxableIncome - 11000) * 0.12;
+        } else if (taxableIncome <= 95375) {
+            incomeTax = 5147 + (taxableIncome - 44725) * 0.22;
+        } else if (taxableIncome <= 182100) {
+            incomeTax = 16290 + (taxableIncome - 95375) * 0.24;
+        } else if (taxableIncome <= 231250) {
+            incomeTax = 37104 + (taxableIncome - 182100) * 0.32;
+        } else if (taxableIncome <= 578125) {
+            incomeTax = 52832 + (taxableIncome - 231250) * 0.35;
+        } else {
+            incomeTax = 174238.25 + (taxableIncome - 578125) * 0.37;
+        }
+    } else if (filingStatus === 'married') {
+        if (taxableIncome <= 22000) {
+            incomeTax = taxableIncome * 0.10;
+        } else if (taxableIncome <= 89050) {
+            incomeTax = 2200 + (taxableIncome - 22000) * 0.12;
+        } else if (taxableIncome <= 190750) {
+            incomeTax = 10294 + (taxableIncome - 89050) * 0.22;
+        } else if (taxableIncome <= 364200) {
+            incomeTax = 32580 + (taxableIncome - 190750) * 0.24;
+        } else if (taxableIncome <= 462500) {
+            incomeTax = 74208 + (taxableIncome - 364200) * 0.32;
+        } else if (taxableIncome <= 693750) {
+            incomeTax = 105664 + (taxableIncome - 462500) * 0.35;
+        } else {
+            incomeTax = 186601.5 + (taxableIncome - 693750) * 0.37;
+        }
+    } else {
+        if (taxableIncome <= 15700) {
+            incomeTax = taxableIncome * 0.10;
+        } else if (taxableIncome <= 59850) {
+            incomeTax = 1570 + (taxableIncome - 15700) * 0.12;
+        } else if (taxableIncome <= 95350) {
+            incomeTax = 6868 + (taxableIncome - 59850) * 0.22;
+        } else if (taxableIncome <= 182100) {
+            incomeTax = 14678 + (taxableIncome - 95350) * 0.24;
+        } else if (taxableIncome <= 231250) {
+            incomeTax = 35498 + (taxableIncome - 182100) * 0.32;
+        } else if (taxableIncome <= 578100) {
+            incomeTax = 51226 + (taxableIncome - 231250) * 0.35;
+        } else {
+            incomeTax = 172623.5 + (taxableIncome - 578100) * 0.37;
+        }
+    }
+
+    const totalTaxObligation = incomeTax + selfEmploymentTax;
+    const quarterlyPayment = totalTaxObligation / 4;
+    const takeHome = netIncome - totalTaxObligation;
+
+    const effectiveTaxRate = netIncome > 0 ? (totalTaxObligation / netIncome) * 100 : 0;
+
+    netIncomeEl.textContent = `$${netIncome.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+    totalTaxEl.textContent = `$${incomeTax.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+    seTaxEl.textContent = `$${selfEmploymentTax.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+    combinedTaxEl.textContent = `$${totalTaxObligation.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+    quarterlyPaymentEl.textContent = `$${quarterlyPayment.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+    takeHomeEl.textContent = `$${takeHome.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+
+    taxRateBar.style.width = `${Math.min(effectiveTaxRate, 100)}%`;
+    taxRateLabel.textContent = `${effectiveTaxRate.toFixed(1)}%`;
+}
+
+calculateBtn.addEventListener('click', calculateTaxes);
+```
